@@ -8,10 +8,14 @@ React Native (Expo) version of the feeding tracker for iOS and Android. See
 ```
 src/
   app/            Expo Router screens (_layout.tsx sets up SQLite)
-  components/     SideToggle, LastFeedCard, TodaySheet
-  db/             database.ts (schema, migrations, App Group dir), feeds-repo.ts (queries)
+    index.tsx       tracker (redirects to onboarding on first launch)
+    onboarding/     welcome → web-app transfer → baby name
+    import.tsx      feedingtracker://import?d=... from the PWA
+  components/     SideToggle, LastFeedCard, TodaySheet, OnboardingPage, Button
+  db/             database.ts (schema, migrations, App Group dir), feeds-repo.ts, settings.ts
   hooks/          useFeeds (data), useNow (30s clock + foreground refresh)
   lib/feeds.ts    pure logic (formatting, today filter, time clamping) + tests
+  lib/transfer.ts PWA → app transfer format, parsing, duplicate detection + tests
   theme.ts        light/dark palette from the PWA
 ```
 
@@ -38,3 +42,12 @@ npx expo start
 
 Append a new SQL string to `MIGRATIONS` in `src/db/database.ts`. Never edit a migration that
 has shipped.
+
+## Testing the PWA import
+
+1. Open the PWA with `?move` in the URL (the button is hidden until launch) and tap
+   **Move to the app → Copy link instead**.
+2. Or simulate the deep link against a dev build:
+   `npx uri-scheme open "feedingtracker://import?d=<payload>" --ios` (or `--android`).
+
+To see onboarding again, delete and reinstall the app.

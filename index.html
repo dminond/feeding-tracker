@@ -194,10 +194,38 @@
       background: var(--track); border: 0; border-radius: 10px; padding: 8px 10px;
     }
     .adjust .done { margin-top: 12px; width: 100%; background: var(--text); color: var(--bg); }
+
+    /* ---- Move to the native app ---- */
+    .move-pill {
+      align-self: center;
+      margin-bottom: 8px;
+      background: var(--card); color: var(--text);
+      border: 0; font: inherit; font-size: .95rem; font-weight: 600;
+      padding: 8px 16px; border-radius: 999px; cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+    .move-pill:active { transform: scale(.96); }
+    .move-pill[hidden] { display: none; }
+    #moveSheet { z-index: 5; padding-bottom: calc(28px + env(safe-area-inset-bottom)); text-align: center; }
+    body.move-open #moveSheet { transform: translateY(0); }
+    body.move-open .backdrop { opacity: 1; pointer-events: auto; z-index: 4; }
+    #moveSheet .big { font-size: 3rem; margin: 4px 0 6px; }
+    #moveSheet h3 { margin: 0 0 8px; font-size: 1.4rem; }
+    #moveSheet p { margin: 0 auto 18px; max-width: 320px; color: var(--muted); line-height: 1.4; }
+    #moveSheet .btn {
+      display: block; width: 100%; box-sizing: border-box;
+      border: 0; font: inherit; font-size: 1.05rem; font-weight: 700;
+      padding: 16px; border-radius: 999px; cursor: pointer; text-decoration: none;
+      background: var(--text); color: var(--bg);
+    }
+    #moveSheet .btn.secondary { margin-top: 10px; background: var(--track); color: var(--text); }
+    #moveSheet .btn:active { transform: scale(.97); }
+    #moveSheet .hint { margin: 14px auto 0; font-size: .9rem; min-height: 1.3em; }
   </style>
 </head>
 <body>
   <main>
+    <button type="button" class="move-pill" id="movePill" hidden>📱 Move to the app</button>
     <h1>🍼 Feeding Tracker</h1>
 
     <div class="toggle" id="toggle" role="group" aria-label="Feeding side">
@@ -232,6 +260,15 @@
   <div class="sheet" id="sheet" aria-hidden="true">
     <h2>Today's feeds</h2>
     <ol id="todayList"></ol>
+  </div>
+
+  <div class="sheet" id="moveSheet" aria-hidden="true" role="dialog" aria-labelledby="moveTitle">
+    <div class="big">📲</div>
+    <h3 id="moveTitle">Move to the app</h3>
+    <p id="moveText">Install Feeding Tracker from the App Store or Google Play, then bring your feeds with you. Nothing is deleted here.</p>
+    <a class="btn" id="openInApp" href="#">Open in app</a>
+    <button type="button" class="btn secondary" id="copyLink">Copy link instead</button>
+    <p class="hint" id="moveHint" aria-live="polite"></p>
   </div>
 
   <footer class="today" id="todayBtn" role="button" tabindex="0" aria-expanded="false" aria-live="polite">
@@ -372,7 +409,49 @@
     }
     todayBtn.addEventListener('click', () => setSheet(!document.body.classList.contains('sheet-open')));
     todayBtn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); todayBtn.click(); } });
-    document.getElementById('backdrop').addEventListener('click', () => setSheet(false));
+    document.getElementById('backdrop').addEventListener('click', () => { setSheet(false); setMoveSheet(false); });
+
+    // ---- Move history to the native app ----
+    // Format must match mobile/src/lib/transfer.ts:
+    //   feedingtracker://import?d=<base64url(JSON {v:1, f:[[unixSeconds, 'l'|'r'], ...]})>
+    const moveSheet = document.getElementById('moveSheet');
+    const moveHint = document.getElementById('moveHint');
+    function transferLink() {
+      const f = load().map(h => [Math.round(h.time / 1000), h.side === 'left' ? 'l' : 'r']);
+      const b64 = btoa(JSON.stringify({ v: 1, f })).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      return 'feedingtracker://import?d=' + b64;
+    }
+    function setMoveSheet(open) {
+      document.body.classList.toggle('move-open', open);
+      moveSheet.setAttribute('aria-hidden', String(!open));
+      if (open) {
+        const n = load().length;
+        document.getElementById('moveText').textContent = n
+          ? `Install Feeding Tracker from the App Store or Google Play, then bring your ${n} ${n === 1 ? 'feed' : 'feeds'} with you. Nothing is deleted here.`
+          : 'Install Feeding Tracker from the App Store or Google Play. You have no feeds here yet, so there is nothing to move.';
+        document.getElementById('openInApp').href = transferLink();
+        moveHint.textContent = '';
+      }
+    }
+    // Hidden until the app is live in the stores. Add ?move to the URL to test it now.
+    const MOVE_TO_APP_LIVE = false;
+    document.getElementById('movePill').hidden = !(MOVE_TO_APP_LIVE || new URLSearchParams(location.search).has('move'));
+    document.getElementById('movePill').addEventListener('click', () => { setSheet(false); setMoveSheet(true); });
+    document.getElementById('openInApp').addEventListener('click', () => {
+      // If the app isn't installed nothing happens, so offer the fallback.
+      setTimeout(() => {
+        if (!document.hidden) moveHint.textContent = "Didn't open? Make sure the app is installed, or use \"Copy link instead\".";
+      }, 1500);
+    });
+    document.getElementById('copyLink').addEventListener('click', async () => {
+      const link = transferLink();
+      try {
+        await navigator.clipboard.writeText(link);
+        moveHint.textContent = 'Copied! In the app, tap "Paste a transfer link".';
+      } catch {
+        window.prompt('Copy this link, then paste it in the app:', link);
+      }
+    });
 
     // ---- Adjust the time of the last feed ----
     function toLocalInput(ts) {
@@ -420,7 +499,7 @@
 
     // When a new version is published, reload automatically (data in localStorage is kept).
     // Bump APP_VERSION here, in version.json, and CACHE in sw.js together.
-    const APP_VERSION = 6;
+    const APP_VERSION = 7;
     async function checkForUpdate() {
       try {
         const res = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });

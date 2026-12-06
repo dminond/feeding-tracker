@@ -101,11 +101,16 @@ resembling medical advice.
 - [ ] App icon + splash from `icons/` (currently Expo placeholders)
 - [ ] Swipe-to-dismiss on the sheet
 
-### Phase 2 — Migrate PWA data
-The native app cannot read the PWA's localStorage.
-- [ ] PWA: "Export to app" button → `feedingtracker://import?d=<base64 JSON>`
-- [ ] App: handle deep link → "Import N feeds?" → merge, dedupe by timestamp
-- [ ] Fallback: copy JSON → paste into an import screen
+### Phase 2 — Migrate PWA data + onboarding ✅ (needs on-device testing)
+The native app cannot read the PWA's localStorage, so the PWA hands its history over in a link.
+- [x] PWA: "📱 Move to the app" sheet → `feedingtracker://import?d=<base64url JSON>`, plus
+      "Copy link instead" fallback. **Hidden until launch**: flip `MOVE_TO_APP_LIVE` in
+      `index.html` when the app is in the stores (test now with `?move` in the URL).
+- [x] App: `/import` screen (deep link or pasted link) → preview → merge, skipping duplicates
+      (same side within a minute), so importing twice is safe
+- [x] Onboarding (first launch only): ① welcome with a live toggle demo → ② "new here" or
+      "used the web app" (instructions + paste link) → ③ optional baby name → tracker
+- [ ] Add App Store / Play links to the PWA sheet once the listings exist
 
 ### Phase 3 — v1.0 launch (free + Plus, all on-device)
 - [ ] RevenueCat integration, `usePlus()` entitlement hook, paywall screen

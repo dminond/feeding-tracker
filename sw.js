@@ -1,5 +1,5 @@
 // Bump this together with APP_VERSION in index.html and version.json.
-const CACHE = 'feeding-tracker-v6';
+const CACHE = 'feeding-tracker-v7';
 const ASSETS = [
   './',
   'index.html',

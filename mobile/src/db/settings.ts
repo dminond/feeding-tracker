@@ -1,0 +1,20 @@
+import type { SQLiteDatabase } from 'expo-sqlite';
+
+export type SettingKey = 'onboardedAt';
+
+/** Synchronous so screens can decide what to render on first frame (no flash). */
+export function getSettingSync(db: SQLiteDatabase, key: SettingKey): string | null {
+  return db.getFirstSync<{ value: string }>('SELECT value FROM settings WHERE key = ?', key)?.value ?? null;
+}
+
+export async function setSetting(db: SQLiteDatabase, key: SettingKey, value: string): Promise<void> {
+  await db.runAsync('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', key, value);
+}
+
+export function isOnboarded(db: SQLiteDatabase): boolean {
+  return getSettingSync(db, 'onboardedAt') != null;
+}
+
+export function markOnboarded(db: SQLiteDatabase): Promise<void> {
+  return setSetting(db, 'onboardedAt', String(Date.now()));
+}

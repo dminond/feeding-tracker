@@ -1,4 +1,6 @@
 import * as Haptics from 'expo-haptics';
+import { Redirect } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -6,6 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LastFeedCard } from '@/components/last-feed-card';
 import { SideToggle } from '@/components/side-toggle';
 import { TodaySheet } from '@/components/today-sheet';
+import { isOnboarded } from '@/db/settings';
 import { useFeeds } from '@/hooks/use-feeds';
 import { useNow } from '@/hooks/use-now';
 import { otherSide, type Side } from '@/lib/feeds';
@@ -15,10 +18,18 @@ const FOOTER_HEIGHT = 56;
 const UNDO_MS = 5000;
 
 export default function Home() {
+  const db = useSQLiteContext();
+  // Read synchronously so a first launch goes straight to onboarding without a flash.
+  const [onboarded] = useState(() => isOnboarded(db));
+  if (!onboarded) return <Redirect href="/onboarding" />;
+  return <Tracker />;
+}
+
+function Tracker() {
   const c = usePalette();
   const s = styles(c);
   const now = useNow();
-  const { last, today, log, undoLast, setLastTime } = useFeeds();
+  const { babyName, last, today, log, undoLast, setLastTime } = useFeeds();
   const [showUndo, setShowUndo] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const undoTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -42,7 +53,7 @@ export default function Home() {
     <View style={s.root}>
       <SafeAreaView style={s.safe} edges={['top', 'bottom', 'left', 'right']}>
         <View style={s.main}>
-          <Text style={s.title}>🍼 Feeding Tracker</Text>
+          <Text style={s.title}>🍼 {babyName ? `${babyName}'s feeds` : 'Feeding Tracker'}</Text>
           <SideToggle selected={last?.side} onPress={onSide} />
           <LastFeedCard last={last} now={now} showUndo={showUndo} onUndo={onUndo} onSetTime={setLastTime} />
           <Text style={s.next}>

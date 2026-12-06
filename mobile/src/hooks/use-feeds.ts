@@ -1,4 +1,5 @@
 import { type SQLiteDatabase, useSQLiteContext } from 'expo-sqlite';
+import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 
 import * as repo from '@/db/feeds-repo';
@@ -7,6 +8,7 @@ import { useNow } from './use-now';
 
 interface Snapshot {
   babyId: string;
+  babyName: string;
   last: Feed | undefined;
   /** Today's feeds (since local midnight), oldest first. */
   today: Feed[];
@@ -14,6 +16,7 @@ interface Snapshot {
 
 export interface FeedsState {
   loading: boolean;
+  babyName: string;
   last: Feed | undefined;
   today: Feed[];
   log(side: Side): Promise<void>;
@@ -22,9 +25,9 @@ export interface FeedsState {
 }
 
 async function loadSnapshot(db: SQLiteDatabase, since: number): Promise<Snapshot> {
-  const babyId = await repo.getCurrentBabyId(db);
-  const [lastRows, today] = await Promise.all([repo.getLastFeeds(db, babyId, 1), repo.listFeeds(db, babyId, since)]);
-  return { babyId, last: lastRows[0], today };
+  const baby = await repo.getCurrentBaby(db);
+  const [lastRows, today] = await Promise.all([repo.getLastFeeds(db, baby.id, 1), repo.listFeeds(db, baby.id, since)]);
+  return { babyId: baby.id, babyName: baby.name, last: lastRows[0], today };
 }
 
 export function useFeeds(): FeedsState {
@@ -47,6 +50,13 @@ export function useFeeds(): FeedsState {
     };
   }, [db, midnight, version]);
 
+  // Reload when returning to this screen (e.g. after importing feeds).
+  useFocusEffect(
+    useCallback(() => {
+      setVersion((v) => v + 1);
+    }, []),
+  );
+
   const write = useCallback(
     async (fn: (s: Snapshot) => Promise<unknown>) => {
       if (!snapshot) return;
@@ -62,6 +72,7 @@ export function useFeeds(): FeedsState {
 
   return {
     loading: !snapshot,
+    babyName: snapshot?.babyName ?? '',
     last: snapshot?.last,
     today: snapshot?.today ?? [],
     log,

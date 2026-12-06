@@ -52,6 +52,12 @@ const MIGRATIONS: string[] = [
   );
   CREATE INDEX feeds_baby_started ON feeds (babyId, startedAt);
   `,
+  `
+  CREATE TABLE settings (
+    key TEXT PRIMARY KEY NOT NULL,
+    value TEXT NOT NULL
+  );
+  `,
 ];
 
 export async function migrate(db: SQLiteDatabase): Promise<void> {
@@ -70,13 +76,14 @@ export async function migrate(db: SQLiteDatabase): Promise<void> {
   }
 
   // Every install has at least one baby; multiple babies (twins) is a later feature.
+  // The name starts empty and is set (optionally) during onboarding.
   const baby = await db.getFirstAsync('SELECT id FROM babies WHERE deletedAt IS NULL LIMIT 1');
   if (!baby) {
     const now = Date.now();
     await db.runAsync(
       'INSERT INTO babies (id, name, createdAt, updatedAt) VALUES (?, ?, ?, ?)',
       Crypto.randomUUID(),
-      'Baby',
+      '',
       now,
       now,
     );
