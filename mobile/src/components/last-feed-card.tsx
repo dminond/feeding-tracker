@@ -2,7 +2,7 @@ import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/d
 import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { type Feed, formatAgo, formatDateTime } from '@/lib/feeds';
+import { describeFeed, type Feed, formatAgo, formatDateTime, type VolumeUnit } from '@/lib/feeds';
 import { type Palette, roundedFont, usePalette } from '@/theme';
 
 const CHIPS = [
@@ -16,13 +16,16 @@ const CHIPS = [
 interface Props {
   last: Feed | undefined;
   now: number;
+  unit: VolumeUnit;
+  /** Shown before any feed is logged. */
+  emptyText: string;
   /** Show the undo button (for a few seconds after logging a feed). */
   showUndo: boolean;
   onUndo(): void;
   onSetTime(ts: number): void;
 }
 
-export function LastFeedCard({ last, now, showUndo, onUndo, onSetTime }: Props) {
+export function LastFeedCard({ last, now, unit, emptyText, showUndo, onUndo, onSetTime }: Props) {
   const c = usePalette();
   const s = styles(c);
   const [adjustOpen, setAdjustOpen] = useState(false);
@@ -47,7 +50,7 @@ export function LastFeedCard({ last, now, showUndo, onUndo, onSetTime }: Props) 
   return (
     <View style={s.card} accessibilityLiveRegion="polite">
       <Text style={s.label}>LAST FEED</Text>
-      <Text style={s.last}>{last ? `${formatDateTime(last.startedAt)}, ${last.side} side` : 'No feeds yet — tap a side'}</Text>
+      <Text style={s.last}>{last ? `${formatDateTime(last.startedAt)}, ${describeFeed(last, unit)}` : emptyText}</Text>
       {last && <Text style={s.ago}>{formatAgo(last.startedAt, now)}</Text>}
 
       {showUndo && last && (

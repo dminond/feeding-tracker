@@ -1,7 +1,7 @@
 import * as Crypto from 'expo-crypto';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import { clampLastFeedTime, type Feed, type Side } from '@/lib/feeds';
+import { clampLastFeedTime, type Feed, type Milk, type Side } from '@/lib/feeds';
 import { type ImportedFeed, withoutDuplicates } from '@/lib/transfer';
 
 export interface Baby {
@@ -47,19 +47,35 @@ export async function getLastFeeds(db: SQLiteDatabase, babyId: string, count: nu
   return rows.reverse();
 }
 
-export async function addFeed(db: SQLiteDatabase, babyId: string, side: Side, now = Date.now()): Promise<string> {
+export type NewFeed = { kind: 'breast'; side: Side } | { kind: 'bottle'; amountMl: number | null; milk: Milk | null };
+
+export async function addFeed(db: SQLiteDatabase, babyId: string, feed: NewFeed, now = Date.now()): Promise<string> {
   const id = Crypto.randomUUID();
   await db.runAsync(
-    `INSERT INTO feeds (id, babyId, side, startedAt, endedAt, createdAt, updatedAt)
-     VALUES (?, ?, ?, ?, NULL, ?, ?)`,
+    `INSERT INTO feeds (id, babyId, kind, side, amountMl, milk, startedAt, endedAt, createdAt, updatedAt)
+     VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?, ?)`,
     id,
     babyId,
-    side,
+    feed.kind,
+    feed.kind === 'breast' ? feed.side : null,
+    feed.kind === 'bottle' ? feed.amountMl : null,
+    feed.kind === 'bottle' ? feed.milk : null,
     now,
     now,
     now,
   );
   return id;
+}
+
+/** Most recent breast feed: drives the "next side" suggestion. */
+export async function getLastBreastFeed(db: SQLiteDatabase, babyId: string): Promise<Feed | undefined> {
+  const row = await db.getFirstAsync<Feed>(
+    `SELECT * FROM feeds
+     WHERE babyId = ? AND kind = 'breast' AND deletedAt IS NULL
+     ORDER BY startedAt DESC LIMIT 1`,
+    babyId,
+  );
+  return row ?? undefined;
 }
 
 /** Soft delete, so a future sync can propagate it. */
@@ -81,7 +97,8 @@ export async function setLastFeedTime(db: SQLiteDatabase, babyId: string, reques
 export async function newFeedsOnly(db: SQLiteDatabase, babyId: string, incoming: ImportedFeed[]): Promise<ImportedFeed[]> {
   if (!incoming.length) return [];
   const existing = await db.getAllAsync<ImportedFeed>(
-    'SELECT side, startedAt FROM feeds WHERE babyId = ? AND deletedAt IS NULL AND startedAt BETWEEN ? AND ?',
+    `SELECT side, startedAt FROM feeds
+     WHERE babyId = ? AND kind = 'breast' AND deletedAt IS NULL AND startedAt BETWEEN ? AND ?`,
     babyId,
     incoming[0].startedAt - 60_000,
     incoming[incoming.length - 1].startedAt + 60_000,
@@ -96,8 +113,8 @@ export async function importFeeds(db: SQLiteDatabase, babyId: string, incoming: 
   await db.withExclusiveTransactionAsync(async (txn) => {
     for (const f of fresh) {
       await txn.runAsync(
-        `INSERT INTO feeds (id, babyId, side, startedAt, endedAt, createdAt, updatedAt)
-         VALUES (?, ?, ?, ?, NULL, ?, ?)`,
+        `INSERT INTO feeds (id, babyId, kind, side, startedAt, endedAt, createdAt, updatedAt)
+         VALUES (?, ?, 'breast', ?, ?, NULL, ?, ?)`,
         Crypto.randomUUID(),
         babyId,
         f.side,

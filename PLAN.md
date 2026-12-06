@@ -30,12 +30,18 @@ in `mobile/`.
 ## Data model (designed for future features)
 
 ```
-babies: id (UUID), name, createdAt, updatedAt, deletedAt?
-feeds:  id (UUID), babyId, side, startedAt, endedAt?, createdAt, updatedAt, deletedAt?
+babies:   id (UUID), name, createdAt, updatedAt, deletedAt?
+feeds:    id (UUID), babyId, kind ('breast' | 'bottle'),
+          side? (breast only), amountMl? + milk? ('breast_milk' | 'formula', bottle only),
+          startedAt, endedAt?, createdAt, updatedAt, deletedAt?
+settings: key, value   (onboarding, feeding mode, units, last bottle, Plus cache)
 ```
 
 - **UUIDs + soft delete + updatedAt** → partner sync is last-write-wins on mostly
   append-only rows; no migration needed when sync lands.
+- **kind** → breast and bottle feeds share one log, so sync, history, stats and widgets
+  handle combo feeding with no special cases. A CHECK constraint keeps rows consistent.
+- **amountMl** is stored in ml whatever the display unit (ml / oz is a per-device preference).
 - **babyId** → twins is a UI change only.
 - **endedAt** → a feed timer later without a migration.
 - On iOS the database lives in the **App Group** container
@@ -111,6 +117,15 @@ The native app cannot read the PWA's localStorage, so the PWA hands its history 
 - [x] Onboarding (first launch only): ① welcome with a live toggle demo → ② "new here" or
       "used the web app" (instructions + paste link) → ③ optional baby name → tracker
 - [ ] Add App Store / Play links to the PWA sheet once the listings exist
+
+### Phase 2.5 — Bottle feeds ✅ (needs on-device testing)
+- [x] Schema migration 3: `kind`, `amountMl`, `milk` (table rebuild, tested against SQLite)
+- [x] Feeding mode (onboarding step + Settings): Breast / Both / Bottle
+- [x] Bottle sheet: stepper + presets, breast milk / formula, opens on the last bottle (2 taps to repeat)
+- [x] "Next side" follows the last *breast* feed; last-feed card, undo, adjust time and today's
+      list cover bottles; today's list shows total bottle volume
+- [x] ml / oz preference, defaulting from the device region
+- [ ] Stats (Phase 3) should show daily bottle volume and breast vs bottle split
 
 ### Phase 3 — v1.0 launch (free + Plus, all on-device)
 - [x] RevenueCat integration (`PlusProvider`), `usePlus()` / `usePlusGate()`, paywall screen

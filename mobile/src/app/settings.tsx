@@ -5,6 +5,8 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { Alert, Linking, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 
 import { getCurrentBaby, setBabyName } from '@/db/feeds-repo';
+import { type FeedingMode, usePrefs } from '@/hooks/prefs';
+import type { VolumeUnit } from '@/lib/feeds';
 import { openLink, PRIVACY_URL, TERMS_URL } from '@/lib/links';
 import { pasteTransferLink } from '@/lib/paste-transfer';
 import { usePlus } from '@/purchases/plus-provider';
@@ -20,6 +22,7 @@ export default function Settings() {
   const c = usePalette();
   const s = styles(c);
   const plus = usePlus();
+  const prefs = usePrefs();
   const [baby, setBaby] = useState<{ id: string; name: string }>();
   const [restoring, setRestoring] = useState(false);
 
@@ -85,6 +88,34 @@ export default function Settings() {
         </View>
       </Section>
 
+      <Section title="Feeding" c={c}>
+        <View style={s.stack}>
+          <Text style={s.rowLabel}>How you feed</Text>
+          <Segmented<FeedingMode>
+            c={c}
+            value={prefs.mode}
+            onChange={prefs.setMode}
+            options={[
+              { value: 'breast', label: 'Breast' },
+              { value: 'combo', label: 'Both' },
+              { value: 'bottle', label: 'Bottle' },
+            ]}
+          />
+        </View>
+        <View style={[s.stack, { borderBottomWidth: 0 }]}>
+          <Text style={s.rowLabel}>Bottle amounts</Text>
+          <Segmented<VolumeUnit>
+            c={c}
+            value={prefs.unit}
+            onChange={prefs.setUnit}
+            options={[
+              { value: 'ml', label: 'ml' },
+              { value: 'oz', label: 'oz' },
+            ]}
+          />
+        </View>
+      </Section>
+
       <Section title="Your data" c={c}>
         <Row c={c} label="Import from the web app" onPress={pasteTransferLink} />
         <Text style={s.help}>In the web app, tap “Move to the app” → “Copy link instead”, then tap above.</Text>
@@ -127,6 +158,34 @@ function Section({ title, c, children }: { title: string; c: Palette; children: 
     <View style={s.section}>
       <Text style={s.sectionTitle}>{title.toUpperCase()}</Text>
       <View style={s.card}>{children}</View>
+    </View>
+  );
+}
+
+function Segmented<T extends string>({
+  c,
+  value,
+  onChange,
+  options,
+}: {
+  c: Palette;
+  value: T;
+  onChange(v: T): void;
+  options: { value: T; label: string }[];
+}) {
+  const s = styles(c);
+  return (
+    <View style={s.segment} accessibilityRole="radiogroup">
+      {options.map((o) => (
+        <Pressable
+          key={o.value}
+          onPress={() => onChange(o.value)}
+          style={[s.segmentItem, value === o.value && s.segmentOn]}
+          accessibilityRole="radio"
+          accessibilityState={{ checked: value === o.value }}>
+          <Text style={[s.segmentText, value === o.value && s.segmentTextOn]}>{o.label}</Text>
+        </Pressable>
+      ))}
     </View>
   );
 }
@@ -181,5 +240,11 @@ const styles = (c: Palette) =>
     rowValue: { fontFamily: roundedFont, fontSize: 17, color: c.muted },
     input: { flex: 1, textAlign: 'right', fontFamily: roundedFont, fontSize: 17, color: c.text, paddingVertical: 12, marginLeft: 16 },
     chevron: { fontSize: 24, color: c.muted, marginTop: -2 },
+    stack: { paddingVertical: 12, gap: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.track },
+    segment: { flexDirection: 'row', backgroundColor: c.track, borderRadius: 999, padding: 3 },
+    segmentItem: { flex: 1, paddingVertical: 8, borderRadius: 999, alignItems: 'center' },
+    segmentOn: { backgroundColor: c.card, shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
+    segmentText: { fontFamily: roundedFont, fontSize: 15, fontWeight: '600', color: c.muted },
+    segmentTextOn: { color: c.text },
     help: { fontFamily: roundedFont, fontSize: 13, color: c.muted, paddingVertical: 10, lineHeight: 18 },
   });

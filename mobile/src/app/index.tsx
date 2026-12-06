@@ -5,13 +5,15 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BottleSheet } from '@/components/bottle-sheet';
 import { LastFeedCard } from '@/components/last-feed-card';
 import { SideToggle } from '@/components/side-toggle';
 import { TodaySheet } from '@/components/today-sheet';
 import { isOnboarded } from '@/db/settings';
+import { usePrefs } from '@/hooks/prefs';
 import { useFeeds } from '@/hooks/use-feeds';
 import { useNow } from '@/hooks/use-now';
-import { otherSide, type Side } from '@/lib/feeds';
+import { formatAmount, type Milk, milkLabel, nextSide, type Side } from '@/lib/feeds';
 import { type Palette, roundedFont, usePalette } from '@/theme';
 
 const FOOTER_HEIGHT = 56;
@@ -29,19 +31,43 @@ function Tracker() {
   const c = usePalette();
   const s = styles(c);
   const now = useNow();
-  const { babyName, last, today, log, undoLast, setLastTime } = useFeeds();
+  const { mode, unit, lastBottle, setLastBottle } = usePrefs();
+  const { babyName, last, lastBreast, today, log, logBottle, undoLast, setLastTime } = useFeeds();
   const [showUndo, setShowUndo] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [bottleOpen, setBottleOpen] = useState(false);
+  // Remounts the bottle sheet on each open so it starts from the last bottle.
+  const [bottleKey, setBottleKey] = useState(0);
   const undoTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(undoTimer.current), []);
 
-  const onSide = async (side: Side) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-    await log(side);
+  const offerUndo = () => {
     setShowUndo(true);
     clearTimeout(undoTimer.current);
     undoTimer.current = setTimeout(() => setShowUndo(false), UNDO_MS);
   };
+
+  const onSide = async (side: Side) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    await log(side);
+    offerUndo();
+  };
+
+  const openBottle = () => {
+    setSheetOpen(false);
+    setBottleKey((k) => k + 1);
+    setBottleOpen(true);
+  };
+
+  const onBottle = async (amountMl: number, milk: Milk | null) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    setBottleOpen(false);
+    setLastBottle({ amountMl, milk });
+    await logBottle(amountMl, milk);
+    offerUndo();
+  };
+
+  const suggested = nextSide(lastBreast);
 
   const onUndo = async () => {
     clearTimeout(undoTimer.current);
@@ -62,12 +88,42 @@ function Tracker() {
         </Pressable>
         <View style={s.main}>
           <Text style={s.title}>🍼 {babyName ? `${babyName}'s feeds` : 'Feeding Tracker'}</Text>
-          <SideToggle selected={last?.side} onPress={onSide} />
-          <LastFeedCard last={last} now={now} showUndo={showUndo} onUndo={onUndo} onSetTime={setLastTime} />
+          {mode === 'bottle' ? (
+            <Pressable
+              onPress={openBottle}
+              style={({ pressed }) => [s.bigBottle, pressed && { transform: [{ scale: 0.97 }] }]}
+              accessibilityRole="button">
+              <Text style={s.bigBottleTitle}>🍼 Log a bottle</Text>
+              <Text style={s.bigBottleSub}>
+                {formatAmount(lastBottle.amountMl, unit)}
+                {lastBottle.milk ? ` ${milkLabel(lastBottle.milk)}` : ''}
+              </Text>
+            </Pressable>
+          ) : (
+            <SideToggle selected={lastBreast?.side ?? undefined} onPress={onSide} />
+          )}
+          {mode === 'combo' && (
+            <Pressable
+              onPress={openBottle}
+              style={({ pressed }) => [s.bottlePill, pressed && { transform: [{ scale: 0.95 }] }]}
+              accessibilityRole="button"
+              accessibilityLabel="Log a bottle">
+              <Text style={s.bottlePillText}>🍼 Bottle</Text>
+            </Pressable>
+          )}
+          <LastFeedCard
+            last={last}
+            now={now}
+            unit={unit}
+            emptyText={mode === 'bottle' ? 'No feeds yet — log a bottle' : 'No feeds yet — tap a side'}
+            showUndo={showUndo}
+            onUndo={onUndo}
+            onSetTime={setLastTime}
+          />
           <Text style={s.next}>
-            {last ? (
+            {mode !== 'bottle' && suggested ? (
               <>
-                Next time: <Text style={s.nextStrong}>{otherSide(last.side)}</Text>
+                Next side: <Text style={s.nextStrong}>{suggested}</Text>
               </>
             ) : (
               ''
@@ -76,7 +132,7 @@ function Tracker() {
         </View>
       </SafeAreaView>
 
-      <TodaySheet open={sheetOpen} feeds={today} onClose={() => setSheetOpen(false)} footerHeight={FOOTER_HEIGHT} />
+      <TodaySheet open={sheetOpen} feeds={today} unit={unit} onClose={() => setSheetOpen(false)} footerHeight={FOOTER_HEIGHT} />
 
       <SafeAreaView edges={['bottom']} style={s.footerWrap} pointerEvents="box-none">
         <Pressable
@@ -90,6 +146,15 @@ function Tracker() {
           <Text style={[s.footerLabel, { transform: [{ rotate: sheetOpen ? '180deg' : '0deg' }] }]}>⌃</Text>
         </Pressable>
       </SafeAreaView>
+
+      <BottleSheet
+        key={bottleKey}
+        open={bottleOpen}
+        unit={unit}
+        initial={lastBottle}
+        onClose={() => setBottleOpen(false)}
+        onLog={onBottle}
+      />
     </View>
   );
 }
@@ -102,6 +167,31 @@ const styles = (c: Palette) =>
     gearText: { fontSize: 24, color: c.muted },
     main: { flex: 1, width: '100%', maxWidth: 420, alignSelf: 'center', justifyContent: 'center' },
     title: { fontFamily: roundedFont, textAlign: 'center', fontSize: 18, fontWeight: '600', color: c.muted, marginBottom: 28 },
+    bigBottle: {
+      backgroundColor: c.bottle,
+      borderRadius: 999,
+      paddingVertical: 26,
+      alignItems: 'center',
+      shadowColor: c.shadow,
+      shadowOpacity: 1,
+      shadowRadius: 15,
+      shadowOffset: { width: 0, height: 10 },
+      elevation: 4,
+    },
+    bigBottleTitle: { fontFamily: roundedFont, fontSize: 26, fontWeight: '700', color: '#fff' },
+    bigBottleSub: { fontFamily: roundedFont, fontSize: 15, fontWeight: '600', color: '#fff', opacity: 0.85, marginTop: 4 },
+    bottlePill: {
+      alignSelf: 'center',
+      marginTop: 16,
+      marginBottom: -12,
+      backgroundColor: c.card,
+      borderRadius: 999,
+      paddingVertical: 10,
+      paddingHorizontal: 20,
+      borderWidth: 2,
+      borderColor: c.bottle,
+    },
+    bottlePillText: { fontFamily: roundedFont, fontSize: 16, fontWeight: '700', color: c.text },
     next: { fontFamily: roundedFont, textAlign: 'center', marginTop: 18, fontSize: 16, color: c.muted, minHeight: 20 },
     nextStrong: { color: c.text, fontWeight: '700' },
     footerWrap: { position: 'absolute', left: 0, right: 0, bottom: 0 },

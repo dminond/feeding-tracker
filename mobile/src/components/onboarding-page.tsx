@@ -19,7 +19,7 @@ interface Props {
 }
 
 /** Shared layout for onboarding and import screens: dots, hero, title, body, content, footer. */
-export function OnboardingPage({ step, totalSteps = 3, hero, title, body, children, footer }: Props) {
+export function OnboardingPage({ step, totalSteps = 4, hero, title, body, children, footer }: Props) {
   const c = usePalette();
   const s = styles(c);
 

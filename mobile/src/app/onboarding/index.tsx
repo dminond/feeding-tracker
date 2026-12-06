@@ -32,9 +32,9 @@ export default function Welcome() {
     <OnboardingPage
       step={1}
       hero="🍼"
-      title="Which side was it?"
-      body="Tap Left or Right when a feed starts. We'll remember the side and the time, and tell you which side is next."
-      footer={<Button title="Get started" onPress={() => router.push('/onboarding/transfer')} />}>
+      title="Every feed, one tap"
+      body="Tap a side when a feed starts, or log a bottle. We'll remember the time and tell you which side is next."
+      footer={<Button title="Get started" onPress={() => router.push('/onboarding/feeding')} />}>
       <SideToggle selected={side} onPress={onPress} />
       <View style={styles.next}>
         <Text style={[styles.nextText, { color: c.muted }]}>

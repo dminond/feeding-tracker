@@ -9,6 +9,8 @@ const light = {
   track: '#f6e4e0',
   left: '#f4a7b9',
   right: '#a7c7f4',
+  /** Bottle feeds: a warm, milky yellow that sits between the two sides. */
+  bottle: '#f2c879',
   shadow: 'rgba(180, 120, 130, 0.18)',
   backdrop: 'rgba(40, 20, 30, 0.25)',
 };
@@ -21,6 +23,7 @@ const dark: typeof light = {
   track: '#3a2f40',
   left: '#c9718a',
   right: '#6f93c9',
+  bottle: '#c99a4b',
   shadow: 'rgba(0, 0, 0, 0.35)',
   backdrop: 'rgba(0, 0, 0, 0.45)',
 };

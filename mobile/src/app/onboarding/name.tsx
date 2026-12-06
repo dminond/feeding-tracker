@@ -30,7 +30,7 @@ export default function Name() {
 
   return (
     <OnboardingPage
-      step={3}
+      step={4}
       hero="👶"
       title="Who are we feeding?"
       body="Add your baby's name to make it yours. You can skip this."

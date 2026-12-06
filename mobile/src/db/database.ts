@@ -58,6 +58,32 @@ const MIGRATIONS: string[] = [
     value TEXT NOT NULL
   );
   `,
+  // 3: bottle feeds. SQLite can't change CHECK constraints in place, so rebuild the table.
+  `
+  CREATE TABLE feeds_v3 (
+    id TEXT PRIMARY KEY NOT NULL,
+    babyId TEXT NOT NULL REFERENCES babies(id),
+    kind TEXT NOT NULL CHECK (kind IN ('breast', 'bottle')),
+    side TEXT CHECK (side IN ('left', 'right')),
+    amountMl REAL CHECK (amountMl IS NULL OR amountMl > 0),
+    milk TEXT CHECK (milk IN ('breast_milk', 'formula')),
+    startedAt INTEGER NOT NULL,
+    endedAt INTEGER,
+    createdAt INTEGER NOT NULL,
+    updatedAt INTEGER NOT NULL,
+    deletedAt INTEGER,
+    CHECK (
+      (kind = 'breast' AND side IS NOT NULL AND amountMl IS NULL AND milk IS NULL) OR
+      (kind = 'bottle' AND side IS NULL)
+    )
+  );
+  INSERT INTO feeds_v3 (id, babyId, kind, side, startedAt, endedAt, createdAt, updatedAt, deletedAt)
+    SELECT id, babyId, 'breast', side, startedAt, endedAt, createdAt, updatedAt, deletedAt FROM feeds;
+  DROP TABLE feeds;
+  ALTER TABLE feeds_v3 RENAME TO feeds;
+  CREATE INDEX feeds_baby_started ON feeds (babyId, startedAt);
+  CREATE INDEX feeds_baby_kind_started ON feeds (babyId, kind, startedAt);
+  `,
 ];
 
 export async function migrate(db: SQLiteDatabase): Promise<void> {

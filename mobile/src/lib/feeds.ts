@@ -1,11 +1,19 @@
 // Pure feed logic, ported from the PWA (index.html). No React, no storage — easy to test.
 
 export type Side = 'left' | 'right';
+export type FeedKind = 'breast' | 'bottle';
+export type Milk = 'breast_milk' | 'formula';
 
 export interface Feed {
   id: string;
   babyId: string;
-  side: Side;
+  kind: FeedKind;
+  /** Breast feeds only. */
+  side: Side | null;
+  /** Bottle feeds only. Stored in ml (REAL) whatever the display unit. */
+  amountMl: number | null;
+  /** Bottle feeds only; null if not recorded. */
+  milk: Milk | null;
   /** ms since epoch */
   startedAt: number;
   /** ms since epoch; null until a feed timer exists (future feature). */
@@ -26,6 +34,11 @@ export function startOfDay(now: number): number {
   const d = new Date(now);
   d.setHours(0, 0, 0, 0);
   return d.getTime();
+}
+
+/** The side to suggest next, from the most recent breast feed (bottles don't change it). */
+export function nextSide(lastBreast: Pick<Feed, 'side'> | undefined): Side | null {
+  return lastBreast?.side ? otherSide(lastBreast.side) : null;
 }
 
 /** Feeds started since local midnight, oldest first. */
@@ -74,4 +87,64 @@ export function formatGap(later: number, earlier: number): string {
 export function clampLastFeedTime(requested: number, previousStartedAt: number | null, now: number): number {
   const min = previousStartedAt != null ? previousStartedAt + MINUTE : 0;
   return Math.max(min, Math.min(now, requested));
+}
+
+// --- Bottles ------------------------------------------------------------------
+
+export type VolumeUnit = 'ml' | 'oz';
+
+const ML_PER_OZ = 29.5735;
+
+/** Countries that measure bottles in fluid ounces. */
+const OZ_REGIONS = new Set(['US', 'LR', 'MM']);
+
+/** Default unit from a locale tag like "en-US". */
+export function defaultUnit(locale: string): VolumeUnit {
+  const region = locale.split(/[-_]/).find((part, i) => i > 0 && /^[A-Z]{2}$/.test(part));
+  return region && OZ_REGIONS.has(region) ? 'oz' : 'ml';
+}
+
+export function toMl(value: number, unit: VolumeUnit): number {
+  return unit === 'oz' ? value * ML_PER_OZ : value;
+}
+
+/** Display value in `unit`: whole ml, or oz to the nearest half. */
+export function fromMl(ml: number, unit: VolumeUnit): number {
+  return unit === 'oz' ? Math.round((ml / ML_PER_OZ) * 2) / 2 : Math.round(ml);
+}
+
+/** "120 ml", "4 oz", "3.5 oz" */
+export function formatAmount(ml: number, unit: VolumeUnit): string {
+  return `${fromMl(ml, unit)} ${unit}`;
+}
+
+/** Quick-pick amounts for the bottle sheet, in display units. */
+export const AMOUNT_PRESETS: Record<VolumeUnit, number[]> = {
+  ml: [60, 90, 120, 150, 180],
+  oz: [2, 3, 4, 5, 6],
+};
+
+/** Step for the − / + buttons, in display units. */
+export const AMOUNT_STEP: Record<VolumeUnit, number> = { ml: 10, oz: 0.5 };
+
+/** Sensible bounds, in display units. */
+export const AMOUNT_RANGE: Record<VolumeUnit, { min: number; max: number }> = {
+  ml: { min: 10, max: 400 },
+  oz: { min: 0.5, max: 14 },
+};
+
+export function milkLabel(milk: Milk | null): string {
+  return milk === 'formula' ? 'formula' : milk === 'breast_milk' ? 'breast milk' : '';
+}
+
+/** "left side" / "bottle · 120 ml formula" */
+export function describeFeed(feed: Pick<Feed, 'kind' | 'side' | 'amountMl' | 'milk'>, unit: VolumeUnit): string {
+  if (feed.kind === 'breast') return `${feed.side} side`;
+  const parts = [feed.amountMl != null ? formatAmount(feed.amountMl, unit) : null, milkLabel(feed.milk) || null].filter(Boolean);
+  return parts.length ? `bottle · ${parts.join(' ')}` : 'bottle';
+}
+
+/** Total bottle volume (ml) in a list of feeds. */
+export function bottleTotalMl(feeds: readonly Pick<Feed, 'kind' | 'amountMl'>[]): number {
+  return feeds.reduce((sum, f) => sum + (f.kind === 'bottle' && f.amountMl ? f.amountMl : 0), 0);
 }

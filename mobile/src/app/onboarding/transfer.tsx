@@ -18,7 +18,7 @@ export default function Transfer() {
 
   return (
     <OnboardingPage
-      step={2}
+      step={3}
       hero="📲"
       title="Have you used the web version?"
       body="If you've been tracking feeds in the web app, you can bring your history with you."

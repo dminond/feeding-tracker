@@ -5,7 +5,13 @@ export type SettingKey =
   /** Last known Plus status, so the UI doesn't flash "locked" while RevenueCat loads. */
   | 'plusCached'
   /** Development only: pretend to have Plus. */
-  | 'devPlus';
+  | 'devPlus'
+  /** 'breast' | 'combo' | 'bottle' — which logging controls the home screen shows. */
+  | 'feedingMode'
+  /** 'ml' | 'oz' */
+  | 'volumeUnit'
+  /** JSON { amountMl, milk } — the bottle sheet starts from the last bottle. */
+  | 'lastBottle';
 
 /** Synchronous so screens can decide what to render on first frame (no flash). */
 export function getSettingSync(db: SQLiteDatabase, key: SettingKey): string | null {

@@ -3,6 +3,7 @@ import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 
 import { DATABASE_NAME, databaseDirectory, migrate } from '@/db/database';
+import { PrefsProvider } from '@/hooks/prefs';
 import { PlusProvider } from '@/purchases/plus-provider';
 import { roundedFont, usePalette } from '@/theme';
 
@@ -10,6 +11,7 @@ export default function RootLayout() {
   const c = usePalette();
   return (
     <SQLiteProvider databaseName={DATABASE_NAME} directory={databaseDirectory()} onInit={migrate}>
+      <PrefsProvider>
       <PlusProvider>
         <StatusBar style="auto" />
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }}>
@@ -31,6 +33,7 @@ export default function RootLayout() {
           />
         </Stack>
       </PlusProvider>
+      </PrefsProvider>
     </SQLiteProvider>
   );
 }
