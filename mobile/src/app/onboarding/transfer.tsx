@@ -1,12 +1,11 @@
-import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { Button } from '@/components/button';
 import { OnboardingPage } from '@/components/onboarding-page';
-import { extractPayload } from '@/lib/transfer';
+import { pasteTransferLink } from '@/lib/paste-transfer';
 import { type Palette, roundedFont, usePalette } from '@/theme';
 
 type Choice = 'new' | 'web';
@@ -17,19 +16,6 @@ export default function Transfer() {
   const s = styles(c);
   const [choice, setChoice] = useState<Choice>();
 
-  const paste = async () => {
-    const text = await Clipboard.getStringAsync();
-    const d = text ? extractPayload(text) : null;
-    if (!d) {
-      Alert.alert(
-        'No transfer link found',
-        'In the web app, tap "Move to the app", then "Copy link instead", and come back here.',
-      );
-      return;
-    }
-    router.push({ pathname: '/import', params: { d } });
-  };
-
   return (
     <OnboardingPage
       step={2}
@@ -39,7 +25,7 @@ export default function Transfer() {
       footer={
         choice === 'web' ? (
           <>
-            <Button title="Paste a transfer link" variant="secondary" onPress={paste} />
+            <Button title="Paste a transfer link" variant="secondary" onPress={pasteTransferLink} />
             <Button title="Skip — start fresh" variant="text" onPress={() => router.push('/onboarding/name')} />
           </>
         ) : (

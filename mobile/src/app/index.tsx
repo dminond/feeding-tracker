@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { Redirect } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -52,6 +52,14 @@ function Tracker() {
   return (
     <View style={s.root}>
       <SafeAreaView style={s.safe} edges={['top', 'bottom', 'left', 'right']}>
+        <Pressable
+          onPress={() => router.push('/settings')}
+          style={({ pressed }) => [s.gear, pressed && { opacity: 0.6 }]}
+          hitSlop={12}
+          accessibilityRole="button"
+          accessibilityLabel="Settings">
+          <Text style={s.gearText}>⚙︎</Text>
+        </Pressable>
         <View style={s.main}>
           <Text style={s.title}>🍼 {babyName ? `${babyName}'s feeds` : 'Feeding Tracker'}</Text>
           <SideToggle selected={last?.side} onPress={onSide} />
@@ -90,6 +98,8 @@ const styles = (c: Palette) =>
   StyleSheet.create({
     root: { flex: 1, backgroundColor: c.bg },
     safe: { flex: 1, paddingHorizontal: 20, paddingBottom: FOOTER_HEIGHT },
+    gear: { alignSelf: 'flex-end', padding: 8, marginTop: 4 },
+    gearText: { fontSize: 24, color: c.muted },
     main: { flex: 1, width: '100%', maxWidth: 420, alignSelf: 'center', justifyContent: 'center' },
     title: { fontFamily: roundedFont, textAlign: 'center', fontSize: 18, fontWeight: '600', color: c.muted, marginBottom: 28 },
     next: { fontFamily: roundedFont, textAlign: 'center', marginTop: 18, fontSize: 16, color: c.muted, minHeight: 20 },

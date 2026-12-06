@@ -51,3 +51,16 @@ has shipped.
    `npx uri-scheme open "feedingtracker://import?d=<payload>" --ios` (or `--android`).
 
 To see onboarding again, delete and reinstall the app.
+
+## Purchases (Plus)
+
+RevenueCat via `src/purchases/plus-provider.tsx`. Without keys, the paywall shows sample prices
+and Settings → Developer → Simulate Plus toggles Plus. Store + RevenueCat setup:
+[`docs/purchases-setup.md`](docs/purchases-setup.md).
+
+Gate a feature with `usePlusGate()`:
+
+```tsx
+const gate = usePlusGate();
+<Button onPress={() => gate('export', exportCsv)} title="Export" />
+```

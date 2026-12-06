@@ -3,19 +3,34 @@ import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 
 import { DATABASE_NAME, databaseDirectory, migrate } from '@/db/database';
-import { usePalette } from '@/theme';
+import { PlusProvider } from '@/purchases/plus-provider';
+import { roundedFont, usePalette } from '@/theme';
 
 export default function RootLayout() {
   const c = usePalette();
   return (
     <SQLiteProvider databaseName={DATABASE_NAME} directory={databaseDirectory()} onInit={migrate}>
-      <StatusBar style="auto" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }}>
-        <Stack.Screen name="index" />
-        <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
-        {/* Opened by feedingtracker://import?d=... from the web app. */}
-        <Stack.Screen name="import" options={{ presentation: 'modal' }} />
-      </Stack>
+      <PlusProvider>
+        <StatusBar style="auto" />
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }}>
+          <Stack.Screen name="index" />
+          <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
+          {/* Opened by feedingtracker://import?d=... from the web app. */}
+          <Stack.Screen name="import" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="paywall" options={{ presentation: 'modal' }} />
+          <Stack.Screen
+            name="settings"
+            options={{
+              headerShown: true,
+              title: 'Settings',
+              headerStyle: { backgroundColor: c.bg },
+              headerTintColor: c.text,
+              headerTitleStyle: { fontFamily: roundedFont },
+              headerShadowVisible: false,
+            }}
+          />
+        </Stack>
+      </PlusProvider>
     </SQLiteProvider>
   );
 }

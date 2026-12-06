@@ -113,13 +113,16 @@ The native app cannot read the PWA's localStorage, so the PWA hands its history 
 - [ ] Add App Store / Play links to the PWA sheet once the listings exist
 
 ### Phase 3 — v1.0 launch (free + Plus, all on-device)
-- [ ] RevenueCat integration, `usePlus()` entitlement hook, paywall screen
+- [x] RevenueCat integration (`PlusProvider`), `usePlus()` / `usePlusGate()`, paywall screen
+      (annual + lifetime, trial eligibility, restore, terms/privacy, dev sample prices)
+- [ ] Store products + RevenueCat dashboard: see `mobile/docs/purchases-setup.md`
 - [ ] History screen (7 days free, unlimited Plus)
 - [ ] Stats screen (Plus)
 - [ ] Reminders (Plus) — `expo-notifications`
 - [ ] Widgets (Plus) — iOS WidgetKit (`@bacons/apple-targets`), Android (`react-native-android-widget`)
 - [ ] CSV / PDF export (Plus)
-- [ ] Settings: baby name, privacy policy, terms, restore purchases
+- [x] Settings: Plus status, manage subscription, restore, baby name, web import, privacy, terms
+- [x] Privacy policy page (`privacy.html`, served by GitHub Pages) — needs a real support email
 - [ ] Store listings, screenshots, privacy labels, TestFlight / internal testing → release
 
 ### Phase 4 — v1.1 Twins

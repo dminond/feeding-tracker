@@ -1,6 +1,11 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-export type SettingKey = 'onboardedAt';
+export type SettingKey =
+  | 'onboardedAt'
+  /** Last known Plus status, so the UI doesn't flash "locked" while RevenueCat loads. */
+  | 'plusCached'
+  /** Development only: pretend to have Plus. */
+  | 'devPlus';
 
 /** Synchronous so screens can decide what to render on first frame (no flash). */
 export function getSettingSync(db: SQLiteDatabase, key: SettingKey): string | null {
