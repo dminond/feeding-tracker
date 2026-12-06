@@ -3,6 +3,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 
 import * as repo from '@/db/feeds-repo';
+import { rescheduleReminder } from '@/notifications/reminder';
 import { type Feed, type Milk, type Side, startOfDay } from '@/lib/feeds';
 import { useNow } from './use-now';
 
@@ -70,8 +71,9 @@ export function useFeeds(): FeedsState {
       if (!snapshot) return;
       await fn(snapshot);
       setVersion((v) => v + 1);
+      rescheduleReminder(db);
     },
-    [snapshot],
+    [db, snapshot],
   );
 
   const log = useCallback((side: Side) => write((s) => repo.addFeed(db, s.babyId, { kind: 'breast', side })), [db, write]);

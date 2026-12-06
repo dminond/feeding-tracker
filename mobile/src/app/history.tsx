@@ -12,6 +12,7 @@ import { useNow } from '@/hooks/use-now';
 import { bottleTotalMl, describeFeed, type Feed, formatAmount, formatClock, formatGap } from '@/lib/feeds';
 import { FREE_HISTORY_DAYS } from '@/lib/plus';
 import { dayLabel, daysBefore, groupByDay } from '@/lib/stats';
+import { rescheduleReminder } from '@/notifications/reminder';
 import { usePlus, usePlusGate } from '@/purchases/plus-provider';
 import { type Palette, roundedFont, usePalette } from '@/theme';
 
@@ -57,7 +58,13 @@ export default function History() {
       {
         text: 'Delete',
         style: 'destructive',
-        onPress: () => deleteFeed(db, f.id).then(reload).catch(console.error),
+        onPress: () =>
+          deleteFeed(db, f.id)
+            .then(() => {
+              reload();
+              rescheduleReminder(db);
+            })
+            .catch(console.error),
       },
     ]);
   };

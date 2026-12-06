@@ -11,7 +11,9 @@ export type SettingKey =
   /** 'ml' | 'oz' */
   | 'volumeUnit'
   /** JSON { amountMl, milk } — the bottle sheet starts from the last bottle. */
-  | 'lastBottle';
+  | 'lastBottle'
+  /** JSON ReminderSettings. Absent = off (reminders are opt-in). */
+  | 'reminder';
 
 /** Synchronous so screens can decide what to render on first frame (no flash). */
 export function getSettingSync(db: SQLiteDatabase, key: SettingKey): string | null {
@@ -28,4 +30,9 @@ export function isOnboarded(db: SQLiteDatabase): boolean {
 
 export function markOnboarded(db: SQLiteDatabase): Promise<void> {
   return setSetting(db, 'onboardedAt', String(Date.now()));
+}
+
+/** Plus as last known (RevenueCat result cached by PlusProvider), or simulated in development. */
+export function hasPlusSync(db: SQLiteDatabase): boolean {
+  return getSettingSync(db, 'plusCached') === '1' || (__DEV__ && getSettingSync(db, 'devPlus') === '1');
 }

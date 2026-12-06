@@ -12,6 +12,7 @@ import Purchases, {
 } from 'react-native-purchases';
 
 import { getSettingSync, setSetting } from '@/db/settings';
+import { rescheduleReminder } from '@/notifications/reminder';
 import { ENTITLEMENT_ID, type PlusFeatureId, sortPackages } from '@/lib/plus';
 
 /**
@@ -83,7 +84,11 @@ export function PlusProvider({ children }: { children: ReactNode }) {
 
   // Remember the latest real status for the next cold start.
   useEffect(() => {
-    if (info) setSetting(db, 'plusCached', hasPlus(info) ? '1' : '0').catch(console.warn);
+    if (!info) return;
+    // Then re-check reminders: they stop if Plus lapses and resume if it's restored.
+    setSetting(db, 'plusCached', hasPlus(info) ? '1' : '0')
+      .then(() => rescheduleReminder(db))
+      .catch(console.warn);
   }, [db, info]);
 
   const realPlus = info ? hasPlus(info) : cachedPlus;
@@ -93,7 +98,9 @@ export function PlusProvider({ children }: { children: ReactNode }) {
     (on: boolean) => {
       if (!__DEV__) return;
       setDevPlusState(on);
-      setSetting(db, 'devPlus', on ? '1' : '0').catch(console.warn);
+      setSetting(db, 'devPlus', on ? '1' : '0')
+        .then(() => rescheduleReminder(db))
+        .catch(console.warn);
     },
     [db],
   );

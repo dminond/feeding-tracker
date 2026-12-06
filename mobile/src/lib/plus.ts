@@ -19,7 +19,7 @@ export interface PlusFeature {
 
 export const PLUS_FEATURES: PlusFeature[] = [
   { id: 'widgets', emoji: '📱', title: 'Home & lock screen widgets', subtitle: 'See the last side at a glance, without opening the app' },
-  { id: 'reminders', emoji: '⏰', title: 'Feed reminders', subtitle: "A gentle nudge when it's been a while" },
+  { id: 'reminders', emoji: '⏰', title: 'Feed reminders', subtitle: "Optional nudges when it's been a while (off unless you want them)" },
   { id: 'history', emoji: '📊', title: 'Full history & stats', subtitle: 'Every feed, plus patterns across the week' },
   { id: 'export', emoji: '📄', title: 'Export for your pediatrician', subtitle: 'Share a clean summary as PDF or CSV' },
   { id: 'sync', emoji: '👫', title: 'Partner sync', subtitle: 'Both parents, one up-to-date log', comingSoon: true },

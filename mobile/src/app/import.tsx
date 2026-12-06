@@ -8,6 +8,7 @@ import { Button } from '@/components/button';
 import { OnboardingPage } from '@/components/onboarding-page';
 import { getCurrentBabyId, importFeeds, newFeedsOnly } from '@/db/feeds-repo';
 import { isOnboarded } from '@/db/settings';
+import { rescheduleReminder } from '@/notifications/reminder';
 import { formatDateTime } from '@/lib/feeds';
 import { type ImportedFeed, parseTransfer } from '@/lib/transfer';
 import { type Palette, roundedFont, usePalette } from '@/theme';
@@ -61,6 +62,7 @@ export default function Import() {
     setImporting(true);
     try {
       const count = await importFeeds(db, preview.babyId, preview.fresh);
+      rescheduleReminder(db);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       setImported(count);
     } finally {

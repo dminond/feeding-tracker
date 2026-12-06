@@ -7,6 +7,8 @@ import { Alert, Linking, Platform, Pressable, ScrollView, StyleSheet, Switch, Te
 import { getCurrentBaby, setBabyName } from '@/db/feeds-repo';
 import { type FeedingMode, usePrefs } from '@/hooks/prefs';
 import type { VolumeUnit } from '@/lib/feeds';
+import { INTERVAL_OPTIONS, intervalLabel, QUIET_END_HOUR, QUIET_START_HOUR } from '@/lib/reminders';
+import { ensureNotificationPermission } from '@/notifications/reminder';
 import { openLink, PRIVACY_URL, TERMS_URL } from '@/lib/links';
 import { pasteTransferLink } from '@/lib/paste-transfer';
 import { usePlus } from '@/purchases/plus-provider';
@@ -33,6 +35,18 @@ export default function Settings() {
   const saveName = () => {
     if (baby) setBabyName(db, baby.id, baby.name).catch(console.error);
   };
+
+  const { reminder, setReminder } = prefs;
+  const toggleReminder = async (on: boolean) => {
+    if (!on) return setReminder({ ...reminder, enabled: false });
+    if (!plus.isPlus) return router.push({ pathname: '/paywall', params: { feature: 'reminders' } });
+    if (await ensureNotificationPermission()) return setReminder({ ...reminder, enabled: true });
+    Alert.alert('Notifications are off', 'To get reminders, allow notifications for Feeding Tracker in your phone settings.', [
+      { text: 'Not now', style: 'cancel' },
+      { text: 'Open Settings', onPress: () => Linking.openSettings() },
+    ]);
+  };
+  const hour12 = (h: number) => `${h % 12 || 12}${h < 12 ? 'am' : 'pm'}`;
 
   const restore = async () => {
     setRestoring(true);
@@ -116,6 +130,38 @@ export default function Settings() {
         </View>
       </Section>
 
+      <Section title="Reminders" c={c} badge={plus.isPlus ? undefined : 'PLUS'}>
+        <View style={[s.row, !reminder.enabled && { borderBottomWidth: 0 }]}>
+          <Text style={s.rowLabel}>Remind me to feed</Text>
+          <Switch value={reminder.enabled && plus.isPlus} onValueChange={toggleReminder} accessibilityLabel="Feed reminders" />
+        </View>
+        {reminder.enabled && plus.isPlus ? (
+          <>
+            <View style={s.stack}>
+              <Text style={s.rowLabel}>After the last feed started</Text>
+              <Segmented<string>
+                c={c}
+                value={String(reminder.intervalMin)}
+                onChange={(v) => setReminder({ ...reminder, intervalMin: Number(v) })}
+                options={INTERVAL_OPTIONS.map((m) => ({ value: String(m), label: intervalLabel(m) }))}
+              />
+            </View>
+            <View style={[s.row, { borderBottomWidth: 0 }]}>
+              <View style={{ flex: 1 }}>
+                <Text style={s.rowLabel}>Quiet overnight</Text>
+                <Text style={s.rowSub}>
+                  No reminders {hour12(QUIET_START_HOUR)}–{hour12(QUIET_END_HOUR)}
+                </Text>
+              </View>
+              <Switch value={reminder.quietOvernight} onValueChange={(q) => setReminder({ ...reminder, quietOvernight: q })} />
+            </View>
+            <Text style={s.help}>Logging a feed resets the timer. Only one reminder at a time, never repeated.</Text>
+          </>
+        ) : (
+          <Text style={s.help}>Off by default: most babies do their own reminding. Turn on for a gentle nudge if it&apos;s been a while.</Text>
+        )}
+      </Section>
+
       <Section title="Your data" c={c}>
         <Row c={c} label="Import from the web app" onPress={pasteTransferLink} />
         <Text style={s.help}>In the web app, tap “Move to the app” → “Copy link instead”, then tap above.</Text>
@@ -152,11 +198,18 @@ export default function Settings() {
   );
 }
 
-function Section({ title, c, children }: { title: string; c: Palette; children: ReactNode }) {
+function Section({ title, c, children, badge }: { title: string; c: Palette; children: ReactNode; badge?: string }) {
   const s = styles(c);
   return (
     <View style={s.section}>
-      <Text style={s.sectionTitle}>{title.toUpperCase()}</Text>
+      <View style={s.sectionHead}>
+        <Text style={s.sectionTitle}>{title.toUpperCase()}</Text>
+        {badge && (
+          <View style={s.badge}>
+            <Text style={s.badgeText}>{badge}</Text>
+          </View>
+        )}
+      </View>
       <View style={s.card}>{children}</View>
     </View>
   );
@@ -226,7 +279,11 @@ const styles = (c: Palette) =>
     plusTitle: { fontFamily: roundedFont, fontSize: 18, fontWeight: '800', color: c.text },
     plusSubtitle: { fontFamily: roundedFont, fontSize: 14, color: c.muted, marginTop: 2, opacity: 0.95 },
     section: { marginTop: 28 },
-    sectionTitle: { fontFamily: roundedFont, fontSize: 13, fontWeight: '600', letterSpacing: 1, color: c.muted, marginBottom: 8, marginLeft: 8 },
+    sectionHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8, marginLeft: 8 },
+    badge: { backgroundColor: c.left, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
+    badgeText: { fontFamily: roundedFont, fontSize: 10, fontWeight: '800', letterSpacing: 0.5, color: '#fff' },
+    rowSub: { fontFamily: roundedFont, fontSize: 13, color: c.muted, marginTop: 2 },
+    sectionTitle: { fontFamily: roundedFont, fontSize: 13, fontWeight: '600', letterSpacing: 1, color: c.muted },
     card: { backgroundColor: c.card, borderRadius: 18, paddingHorizontal: 16 },
     row: {
       flexDirection: 'row',

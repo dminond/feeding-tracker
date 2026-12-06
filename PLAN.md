@@ -136,7 +136,9 @@ The native app cannot read the PWA's localStorage, so the PWA hands its history 
 - [x] Stats screen (Plus): 7/30 days, feeds/day, typical (median) gap, bottle per day,
       stacked breast/bottle columns, bottle volume, left/right split, daily table.
       Chart colors validated for colorblind safety and contrast in light and dark
-- [ ] Reminders (Plus) — `expo-notifications`
+- [x] Reminders (Plus, **off by default**): one local notification N hours after the last feed
+      started (2h / 2½h / 3h / 4h), reset by every feed, optional quiet overnight (10pm–7am, skipped
+      not postponed). Permission asked only when turned on; stops if Plus lapses
 - [ ] Widgets (Plus) — iOS WidgetKit (`@bacons/apple-targets`), Android (`react-native-android-widget`)
 - [ ] CSV / PDF export (Plus)
 - [x] Settings: Plus status, manage subscription, restore, baby name, web import, privacy, terms

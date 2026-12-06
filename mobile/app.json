@@ -3,7 +3,10 @@
     "name": "Feeding Tracker",
     "slug": "feeding-tracker",
     "version": "1.0.0",
-    "platforms": ["ios", "android"],
+    "platforms": [
+      "ios",
+      "android"
+    ],
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "feedingtracker",
@@ -14,7 +17,9 @@
       "supportsTablet": false,
       "icon": "./assets/expo.icon",
       "entitlements": {
-        "com.apple.security.application-groups": ["group.com.dminond.feedingtracker"]
+        "com.apple.security.application-groups": [
+          "group.com.dminond.feedingtracker"
+        ]
       },
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
@@ -36,13 +41,21 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#fff4ef",
-          "dark": { "backgroundColor": "#1d1720" },
+          "dark": {
+            "backgroundColor": "#1d1720"
+          },
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
       ],
       "expo-sqlite",
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      [
+        "expo-notifications",
+        {
+          "color": "#f4a7b9"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

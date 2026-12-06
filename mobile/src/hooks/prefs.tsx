@@ -3,6 +3,8 @@ import { createContext, type ReactNode, useCallback, useContext, useMemo, useSta
 
 import { getSettingSync, setSetting } from '@/db/settings';
 import { defaultUnit, type Milk, toMl, type VolumeUnit } from '@/lib/feeds';
+import type { ReminderSettings } from '@/lib/reminders';
+import { readReminderSettings, rescheduleReminder } from '@/notifications/reminder';
 
 /** Which logging controls the home screen shows. */
 export type FeedingMode = 'breast' | 'combo' | 'bottle';
@@ -20,6 +22,9 @@ interface Prefs {
   setMode(mode: FeedingMode): void;
   setUnit(unit: VolumeUnit): void;
   setLastBottle(b: LastBottle): void;
+  /** Optional feed reminders (Plus); off unless the user turns them on. */
+  reminder: ReminderSettings;
+  setReminder(r: ReminderSettings): void;
 }
 
 const PrefsContext = createContext<Prefs | null>(null);
@@ -48,19 +53,24 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
   const [unit, setUnitState] = useState<VolumeUnit>(
     () => (getSettingSync(db, 'volumeUnit') as VolumeUnit | null) ?? defaultUnit(deviceLocale()),
   );
+  const [reminder, setReminderState] = useState<ReminderSettings>(() => readReminderSettings(db));
   const [lastBottle, setLastBottleState] = useState<LastBottle>(() => parseLastBottle(getSettingSync(db, 'lastBottle'), unit));
 
   const setMode = useCallback(
     (m: FeedingMode) => {
       setModeState(m);
-      setSetting(db, 'feedingMode', m).catch(console.warn);
+      setSetting(db, 'feedingMode', m)
+        .then(() => rescheduleReminder(db))
+        .catch(console.warn);
     },
     [db],
   );
   const setUnit = useCallback(
     (u: VolumeUnit) => {
       setUnitState(u);
-      setSetting(db, 'volumeUnit', u).catch(console.warn);
+      setSetting(db, 'volumeUnit', u)
+        .then(() => rescheduleReminder(db))
+        .catch(console.warn);
     },
     [db],
   );
@@ -72,9 +82,19 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     [db],
   );
 
+  const setReminder = useCallback(
+    (r: ReminderSettings) => {
+      setReminderState(r);
+      setSetting(db, 'reminder', JSON.stringify(r))
+        .then(() => rescheduleReminder(db))
+        .catch(console.warn);
+    },
+    [db],
+  );
+
   const value = useMemo(
-    () => ({ mode, unit, lastBottle, setMode, setUnit, setLastBottle }),
-    [mode, unit, lastBottle, setMode, setUnit, setLastBottle],
+    () => ({ mode, unit, lastBottle, setMode, setUnit, setLastBottle, reminder, setReminder }),
+    [mode, unit, lastBottle, setMode, setUnit, setLastBottle, reminder, setReminder],
   );
   return <PrefsContext.Provider value={value}>{children}</PrefsContext.Provider>;
 }
