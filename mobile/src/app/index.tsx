@@ -78,14 +78,24 @@ function Tracker() {
   return (
     <View style={s.root}>
       <SafeAreaView style={s.safe} edges={['top', 'bottom', 'left', 'right']}>
-        <Pressable
-          onPress={() => router.push('/settings')}
-          style={({ pressed }) => [s.gear, pressed && { opacity: 0.6 }]}
-          hitSlop={12}
-          accessibilityRole="button"
-          accessibilityLabel="Settings">
-          <Text style={s.gearText}>⚙︎</Text>
-        </Pressable>
+        <View style={s.topBar}>
+          <Pressable
+            onPress={() => router.push('/history')}
+            style={({ pressed }) => [s.topButton, pressed && { opacity: 0.6 }]}
+            hitSlop={12}
+            accessibilityRole="button"
+            accessibilityLabel="History">
+            <Text style={s.topButtonText}>🗓️</Text>
+          </Pressable>
+          <Pressable
+            onPress={() => router.push('/settings')}
+            style={({ pressed }) => [s.topButton, pressed && { opacity: 0.6 }]}
+            hitSlop={12}
+            accessibilityRole="button"
+            accessibilityLabel="Settings">
+            <Text style={s.topButtonText}>⚙︎</Text>
+          </Pressable>
+        </View>
         <View style={s.main}>
           <Text style={s.title}>🍼 {babyName ? `${babyName}'s feeds` : 'Feeding Tracker'}</Text>
           {mode === 'bottle' ? (
@@ -163,8 +173,9 @@ const styles = (c: Palette) =>
   StyleSheet.create({
     root: { flex: 1, backgroundColor: c.bg },
     safe: { flex: 1, paddingHorizontal: 20, paddingBottom: FOOTER_HEIGHT },
-    gear: { alignSelf: 'flex-end', padding: 8, marginTop: 4 },
-    gearText: { fontSize: 24, color: c.muted },
+    topBar: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 },
+    topButton: { padding: 8 },
+    topButtonText: { fontSize: 22, color: c.muted },
     main: { flex: 1, width: '100%', maxWidth: 420, alignSelf: 'center', justifyContent: 'center' },
     title: { fontFamily: roundedFont, textAlign: 'center', fontSize: 18, fontWeight: '600', color: c.muted, marginBottom: 28 },
     bigBottle: {
@@ -178,8 +189,8 @@ const styles = (c: Palette) =>
       shadowOffset: { width: 0, height: 10 },
       elevation: 4,
     },
-    bigBottleTitle: { fontFamily: roundedFont, fontSize: 26, fontWeight: '700', color: '#fff' },
-    bigBottleSub: { fontFamily: roundedFont, fontSize: 15, fontWeight: '600', color: '#fff', opacity: 0.85, marginTop: 4 },
+    bigBottleTitle: { fontFamily: roundedFont, fontSize: 26, fontWeight: '700', color: c.onBottle },
+    bigBottleSub: { fontFamily: roundedFont, fontSize: 15, fontWeight: '600', color: c.onBottle, opacity: 0.8, marginTop: 4 },
     bottlePill: {
       alignSelf: 'center',
       marginTop: 16,

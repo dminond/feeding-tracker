@@ -109,10 +109,10 @@ const styles = (c: Palette) =>
     preset: { flex: 1, backgroundColor: c.track, borderRadius: 12, paddingVertical: 10, alignItems: 'center' },
     presetOn: { backgroundColor: c.bottle },
     presetText: { fontFamily: roundedFont, fontSize: 15, fontWeight: '700', color: c.text },
-    presetTextOn: { color: '#fff' },
+    presetTextOn: { color: c.onBottle },
     segment: { flexDirection: 'row', backgroundColor: c.track, borderRadius: 999, padding: 4, marginTop: 16 },
     segmentItem: { flex: 1, paddingVertical: 10, borderRadius: 999, alignItems: 'center' },
-    segmentOn: { backgroundColor: c.card, shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
+    segmentOn: { backgroundColor: c.raised, shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
     segmentText: { fontFamily: roundedFont, fontSize: 15, fontWeight: '600', color: c.muted },
     segmentTextOn: { color: c.text },
   });

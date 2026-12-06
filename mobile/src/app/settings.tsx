@@ -243,7 +243,7 @@ const styles = (c: Palette) =>
     stack: { paddingVertical: 12, gap: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.track },
     segment: { flexDirection: 'row', backgroundColor: c.track, borderRadius: 999, padding: 3 },
     segmentItem: { flex: 1, paddingVertical: 8, borderRadius: 999, alignItems: 'center' },
-    segmentOn: { backgroundColor: c.card, shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
+    segmentOn: { backgroundColor: c.raised, shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
     segmentText: { fontFamily: roundedFont, fontSize: 15, fontWeight: '600', color: c.muted },
     segmentTextOn: { color: c.text },
     help: { fontFamily: roundedFont, fontSize: 13, color: c.muted, paddingVertical: 10, lineHeight: 18 },

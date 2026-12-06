@@ -9,6 +9,13 @@ import { roundedFont, usePalette } from '@/theme';
 
 export default function RootLayout() {
   const c = usePalette();
+  const header = {
+    headerShown: true,
+    headerStyle: { backgroundColor: c.bg },
+    headerTintColor: c.text,
+    headerTitleStyle: { fontFamily: roundedFont },
+    headerShadowVisible: false,
+  } as const;
   return (
     <SQLiteProvider databaseName={DATABASE_NAME} directory={databaseDirectory()} onInit={migrate}>
       <PrefsProvider>
@@ -20,17 +27,9 @@ export default function RootLayout() {
           {/* Opened by feedingtracker://import?d=... from the web app. */}
           <Stack.Screen name="import" options={{ presentation: 'modal' }} />
           <Stack.Screen name="paywall" options={{ presentation: 'modal' }} />
-          <Stack.Screen
-            name="settings"
-            options={{
-              headerShown: true,
-              title: 'Settings',
-              headerStyle: { backgroundColor: c.bg },
-              headerTintColor: c.text,
-              headerTitleStyle: { fontFamily: roundedFont },
-              headerShadowVisible: false,
-            }}
-          />
+          <Stack.Screen name="settings" options={{ ...header, title: 'Settings' }} />
+          <Stack.Screen name="history" options={{ ...header, title: 'History' }} />
+          <Stack.Screen name="stats" options={{ ...header, title: 'Stats' }} />
         </Stack>
       </PlusProvider>
       </PrefsProvider>

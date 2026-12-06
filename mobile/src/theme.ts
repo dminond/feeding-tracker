@@ -11,6 +11,15 @@ const light = {
   right: '#a7c7f4',
   /** Bottle feeds: a warm, milky yellow that sits between the two sides. */
   bottle: '#f2c879',
+  /** Text on the bottle yellow (white fails contrast on it). */
+  onBottle: '#4a3410',
+  /** Selected segment in a segmented control: lifts off the track. */
+  raised: '#ffffff',
+  // Chart marks: deeper steps of the same hues, validated (dataviz validate_palette.js)
+  // against the card surface for lightness, chroma, CVD separation and 3:1 contrast.
+  chartLeft: '#d6577b',
+  chartRight: '#2f7bd8',
+  chartBottle: '#b57a0a',
   shadow: 'rgba(180, 120, 130, 0.18)',
   backdrop: 'rgba(40, 20, 30, 0.25)',
 };
@@ -24,6 +33,11 @@ const dark: typeof light = {
   left: '#c9718a',
   right: '#6f93c9',
   bottle: '#c99a4b',
+  onBottle: '#241a0a',
+  raised: '#54485e',
+  chartLeft: '#e0718f',
+  chartRight: '#5a9be8',
+  chartBottle: '#c99231',
   shadow: 'rgba(0, 0, 0, 0.35)',
   backdrop: 'rgba(0, 0, 0, 0.45)',
 };

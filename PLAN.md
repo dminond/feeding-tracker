@@ -125,14 +125,17 @@ The native app cannot read the PWA's localStorage, so the PWA hands its history 
 - [x] "Next side" follows the last *breast* feed; last-feed card, undo, adjust time and today's
       list cover bottles; today's list shows total bottle volume
 - [x] ml / oz preference, defaulting from the device region
-- [ ] Stats (Phase 3) should show daily bottle volume and breast vs bottle split
+- [x] Stats show daily bottle volume and breast vs bottle split
 
 ### Phase 3 — v1.0 launch (free + Plus, all on-device)
 - [x] RevenueCat integration (`PlusProvider`), `usePlus()` / `usePlusGate()`, paywall screen
       (annual + lifetime, trial eligibility, restore, terms/privacy, dev sample prices)
 - [ ] Store products + RevenueCat dashboard: see `mobile/docs/purchases-setup.md`
-- [ ] History screen (7 days free, unlimited Plus)
-- [ ] Stats screen (Plus)
+- [x] History screen: grouped by day with daily totals, long-press delete; 7 days free,
+      everything with Plus (locked card shows how many earlier feeds are saved)
+- [x] Stats screen (Plus): 7/30 days, feeds/day, typical (median) gap, bottle per day,
+      stacked breast/bottle columns, bottle volume, left/right split, daily table.
+      Chart colors validated for colorblind safety and contrast in light and dark
 - [ ] Reminders (Plus) — `expo-notifications`
 - [ ] Widgets (Plus) — iOS WidgetKit (`@bacons/apple-targets`), Android (`react-native-android-widget`)
 - [ ] CSV / PDF export (Plus)

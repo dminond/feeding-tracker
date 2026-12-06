@@ -1,4 +1,5 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { bottleTotalMl, type Feed, formatAmount, formatClock, formatGap, milkLabel, type VolumeUnit } from '@/lib/feeds';
 import { type Palette, roundedFont, usePalette } from '@/theme';
@@ -48,6 +49,15 @@ export function TodaySheet({ open, feeds, unit, onClose, footerHeight }: Props) 
           );
         })}
       </ScrollView>
+      <Pressable
+        onPress={() => {
+          onClose();
+          router.push('/history');
+        }}
+        style={({ pressed }) => [s.more, pressed && { opacity: 0.6 }]}
+        accessibilityRole="button">
+        <Text style={s.moreText}>See all history ›</Text>
+      </Pressable>
     </BottomSheet>
   );
 }
@@ -70,5 +80,7 @@ const styles = (c: Palette) =>
     what: { fontFamily: roundedFont, fontSize: 17, color: c.text },
     sub: { fontFamily: roundedFont, fontSize: 13, color: c.muted, marginTop: 1 },
     gap: { fontFamily: roundedFont, marginLeft: 'auto', fontSize: 14, color: c.muted },
+    more: { alignSelf: 'center', paddingVertical: 10, paddingHorizontal: 16, marginTop: 4 },
+    moreText: { fontFamily: roundedFont, fontSize: 15, fontWeight: '600', color: c.muted },
     empty: { fontFamily: roundedFont, textAlign: 'center', color: c.muted, paddingVertical: 12 },
   });

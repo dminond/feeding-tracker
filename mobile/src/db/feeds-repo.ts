@@ -36,6 +36,16 @@ export async function listFeeds(db: SQLiteDatabase, babyId: string, since: numbe
   );
 }
 
+/** Number of feeds started before `ts` (e.g. history hidden from free users). */
+export async function countFeedsBefore(db: SQLiteDatabase, babyId: string, ts: number): Promise<number> {
+  const row = await db.getFirstAsync<{ n: number }>(
+    'SELECT COUNT(*) AS n FROM feeds WHERE babyId = ? AND deletedAt IS NULL AND startedAt < ?',
+    babyId,
+    ts,
+  );
+  return row?.n ?? 0;
+}
+
 export async function getLastFeeds(db: SQLiteDatabase, babyId: string, count: number): Promise<Feed[]> {
   const rows = await db.getAllAsync<Feed>(
     `SELECT * FROM feeds
