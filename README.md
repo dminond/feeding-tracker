@@ -26,3 +26,8 @@ doing that on iPhone erases its saved data):
 - `version.json` → `"version"`
 - `index.html` → `APP_VERSION`
 - `sw.js` → `CACHE`
+
+## Native app
+
+A React Native (Expo) version for the App Store and Google Play lives in [`mobile/`](mobile/).
+See [`PLAN.md`](PLAN.md) for the roadmap.

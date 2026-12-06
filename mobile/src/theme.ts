@@ -1,0 +1,35 @@
+import { Platform, useColorScheme } from 'react-native';
+
+// Same palette as the PWA.
+const light = {
+  bg: '#fff4ef',
+  card: '#ffffff',
+  text: '#4a3a42',
+  muted: '#9a8790',
+  track: '#f6e4e0',
+  left: '#f4a7b9',
+  right: '#a7c7f4',
+  shadow: 'rgba(180, 120, 130, 0.18)',
+  backdrop: 'rgba(40, 20, 30, 0.25)',
+};
+
+const dark: typeof light = {
+  bg: '#1d1720',
+  card: '#2a2230',
+  text: '#f3e9ee',
+  muted: '#a593a0',
+  track: '#3a2f40',
+  left: '#c9718a',
+  right: '#6f93c9',
+  shadow: 'rgba(0, 0, 0, 0.35)',
+  backdrop: 'rgba(0, 0, 0, 0.45)',
+};
+
+export type Palette = typeof light;
+
+export function usePalette(): Palette {
+  return useColorScheme() === 'dark' ? dark : light;
+}
+
+/** SF Pro Rounded on iOS; system default elsewhere. */
+export const roundedFont = Platform.select({ ios: 'ui-rounded', default: undefined });

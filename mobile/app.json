@@ -1,0 +1,52 @@
+{
+  "expo": {
+    "name": "Feeding Tracker",
+    "slug": "feeding-tracker",
+    "version": "1.0.0",
+    "platforms": ["ios", "android"],
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "feedingtracker",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#fff4ef",
+    "ios": {
+      "bundleIdentifier": "com.dminond.feedingtracker",
+      "supportsTablet": false,
+      "icon": "./assets/expo.icon",
+      "entitlements": {
+        "com.apple.security.application-groups": ["group.com.dminond.feedingtracker"]
+      },
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.dminond.feedingtracker",
+      "adaptiveIcon": {
+        "backgroundColor": "#fff4ef",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#fff4ef",
+          "dark": { "backgroundColor": "#1d1720" },
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 76
+        }
+      ],
+      "expo-sqlite",
+      "@react-native-community/datetimepicker"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}
